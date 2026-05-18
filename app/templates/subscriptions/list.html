@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Subscription Plans{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container text-center">
+        <h1 class="page-hero-title">Choose Your Plan</h1>
+        <p class="page-hero-subtitle">Simple, transparent pricing. No hidden fees. Cancel anytime.</p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+            {% for plan in plans %}
+            <div class="col-lg-3 col-md-6">
+                <div class="pricing-card h-100 {% if plan.is_popular %}popular{% endif %}">
+                    {% if plan.is_popular %}<div class="popular-badge">Most Popular</div>{% endif %}
+                    <div class="pricing-card-header">
+                        <div class="plan-icon mb-3">
+                            <i class="fas fa-{% if plan.duration_days == 7 %}bolt{% elif plan.duration_days == 30 %}leaf{% elif plan.duration_days == 90 %}gem{% else %}crown{% endif %}"></i>
+                        </div>
+                        <h4 class="plan-name">{{ plan.name }}</h4>
+                        <div class="plan-price">
+                            <span class="currency">$</span>
+                            <span class="amount">{{ plan.price }}</span>
+                            <span class="period">/{{ 'week' if plan.duration_days == 7 else ('month' if plan.duration_days == 30 else ('quarter' if plan.duration_days == 90 else 'year')) }}</span>
+                        </div>
+                        {% if plan.discount_percent > 0 %}
+                        <div class="plan-savings">
+                            <s class="text-muted">${{ plan.original_price }}</s>
+                            <span class="badge bg-success ms-2">Save {{ plan.discount_percent }}%</span>
+                        </div>
+                        {% endif %}
+                        <p class="plan-desc mt-2">{{ plan.description }}</p>
+                        <div class="plan-per-day text-muted small">
+                            ${{ plan.price_per_day() }} per day · {{ plan.duration_days }} days access
+                        </div>
+                    </div>
+                    <div class="pricing-card-body">
+                        <ul class="plan-features">
+                            {% for feature in plan.features[1:-1].replace('"', '').split(',') %}
+                            <li><i class="fas fa-check text-success me-2"></i>{{ feature.strip() }}</li>
+                            {% endfor %}
+                        </ul>
+                        <a href="{{ url_for('bookings.checkout') }}?plan={{ plan.id }}"
+                           class="btn {% if plan.is_popular %}btn-primary{% else %}btn-outline-primary{% endif %} w-100 rounded-pill mt-4 py-3 fw-semibold">
+                            Get {{ plan.name }} Plan
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- FAQ mini -->
+        <div class="mt-5 pt-3">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <h4 class="text-center fw-bold mb-4">Common Questions</h4>
+                    <div class="accordion" id="pricingFAQ">
+                        <div class="accordion-item border-0 mb-2 rounded-3 shadow-sm">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button rounded-3" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    Can I switch plans?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#pricingFAQ">
+                                <div class="accordion-body text-muted">Yes! You can upgrade or switch to a different plan at any time. Your new plan will start from the day of purchase.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item border-0 mb-2 rounded-3 shadow-sm">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed rounded-3" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    What happens after my plan expires?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#pricingFAQ">
+                                <div class="accordion-body text-muted">You simply won't be able to book new classes. Your account stays active and you can renew any time.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item border-0 rounded-3 shadow-sm">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed rounded-3" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    Is there a free trial?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#pricingFAQ">
+                                <div class="accordion-body text-muted">We offer a 7-day Weekly plan that's perfect for trying out our studio at a low commitment.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}About Us{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container">
+        <h1 class="page-hero-title">Our Story</h1>
+        <p class="page-hero-subtitle">A sanctuary for every soul seeking peace, strength, and transformation.</p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="row g-5 align-items-center mb-5">
+            <div class="col-lg-6">
+                <span class="section-badge">Our Mission</span>
+                <h2 class="section-title">Making Yoga Accessible to Everyone</h2>
+                <p class="text-muted mb-3">ZenFlow Yoga Studio was founded in 2018 with a simple belief: yoga is for every body. Whether you're stepping onto the mat for the first time or deepening a lifelong practice, we're here to guide you.</p>
+                <p class="text-muted mb-3">Our certified instructors bring together ancient wisdom and modern understanding to create classes that heal, strengthen, and inspire. With both morning and evening sessions available 7 days a week, we fit into your life — not the other way around.</p>
+                <div class="row g-3 mt-3">
+                    <div class="col-4 text-center">
+                        <div class="fw-bold fs-3 text-primary">2,500+</div>
+                        <div class="text-muted small">Students</div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="fw-bold fs-3 text-primary">8</div>
+                        <div class="text-muted small">Years</div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="fw-bold fs-3 text-primary">4.9★</div>
+                        <div class="text-muted small">Rating</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=700&fit=crop"
+                     alt="ZenFlow Studio" class="rounded-4 shadow-lg w-100">
+            </div>
+        </div>
+
+        <!-- Values -->
+        <div class="row g-4 mb-5">
+            <div class="col-12 text-center mb-3">
+                <span class="section-badge">Our Values</span>
+                <h2 class="section-title">What We Stand For</h2>
+            </div>
+            <div class="col-md-4">
+                <div class="value-card text-center">
+                    <div class="value-icon"><i class="fas fa-heart"></i></div>
+                    <h5 class="fw-bold mt-3">Compassion</h5>
+                    <p class="text-muted">We meet every student exactly where they are, with patience and kindness.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="value-card text-center">
+                    <div class="value-icon"><i class="fas fa-balance-scale"></i></div>
+                    <h5 class="fw-bold mt-3">Balance</h5>
+                    <p class="text-muted">We believe in harmony between body, mind, and spirit in all things.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="value-card text-center">
+                    <div class="value-icon"><i class="fas fa-seedling"></i></div>
+                    <h5 class="fw-bold mt-3">Growth</h5>
+                    <p class="text-muted">Every practice is an opportunity to learn something new about yourself.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructors -->
+        <div class="text-center mb-4">
+            <span class="section-badge">The Team</span>
+            <h2 class="section-title">Our Instructors</h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for instructor in instructors %}
+            <div class="col-lg-3 col-md-6">
+                <div class="instructor-card text-center">
+                    <div class="instructor-img-wrap">
+                        <img src="{{ instructor.image_url or 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&fit=crop' }}"
+                             alt="{{ instructor.name }}" class="instructor-img" loading="lazy">
+                    </div>
+                    <div class="p-3">
+                        <h5 class="instructor-name">{{ instructor.name }}</h5>
+                        <p class="text-muted small">{{ instructor.specialization }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

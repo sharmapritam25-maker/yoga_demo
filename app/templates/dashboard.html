@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container">
+        <h1 class="page-hero-title">Welcome back, {{ current_user.name or current_user.username }}!</h1>
+        <p class="page-hero-subtitle">Manage your classes and subscription from here.</p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Sidebar -->
+            <div class="col-lg-3">
+                <div class="dashboard-sidebar">
+                    <div class="dashboard-user text-center p-4">
+                        <div class="dashboard-avatar">{{ (current_user.name or current_user.username)[0].upper() }}</div>
+                        <div class="fw-bold mt-2">{{ current_user.name or current_user.username }}</div>
+                        <div class="text-muted small">{{ current_user.email }}</div>
+                        {% if active_booking %}
+                        <span class="badge bg-success mt-2">Active Member</span>
+                        {% else %}
+                        <span class="badge bg-secondary mt-2">No Active Plan</span>
+                        {% endif %}
+                    </div>
+                    <nav class="dashboard-nav">
+                        <a href="{{ url_for('main.dashboard') }}" class="dashboard-nav-item active">
+                            <i class="fas fa-home me-2"></i>Overview
+                        </a>
+                        <a href="{{ url_for('classes.list_classes') }}" class="dashboard-nav-item">
+                            <i class="fas fa-calendar-alt me-2"></i>Browse Classes
+                        </a>
+                        <a href="{{ url_for('bookings.checkout') }}" class="dashboard-nav-item">
+                            <i class="fas fa-plus-circle me-2"></i>New Booking
+                        </a>
+                        <a href="{{ url_for('auth.profile') }}" class="dashboard-nav-item">
+                            <i class="fas fa-user me-2"></i>Profile
+                        </a>
+                        <a href="{{ url_for('auth.logout') }}" class="dashboard-nav-item text-danger">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-9">
+                <!-- Active Subscription -->
+                {% if active_booking %}
+                <div class="dashboard-card subscription-card mb-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="fw-bold">{{ active_booking.plan.name }} Plan</h5>
+                            <p class="text-muted mb-1">Valid until {{ active_booking.end_date.strftime('%B %d, %Y') }}</p>
+                            <div class="subscription-progress mt-2">
+                                {% set progress = ((active_booking.days_remaining() / active_booking.plan.duration_days) * 100)|int %}
+                                <div class="progress" style="height:8px;">
+                                    <div class="progress-bar bg-primary" style="width:{{ progress }}%;"></div>
+                                </div>
+                                <div class="d-flex justify-content-between text-muted small mt-1">
+                                    <span>{{ active_booking.days_remaining() }} days remaining</span>
+                                    <span>{{ active_booking.plan.duration_days }} days total</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-success px-3 py-2">Active</span>
+                            <div class="mt-2">
+                                <form method="POST" action="{{ url_for('bookings.cancel_booking', booking_id=active_booking.id) }}"
+                                      onsubmit="return confirm('Are you sure you want to cancel your subscription?')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Cancel</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="dashboard-card no-plan-card mb-4 text-center py-4">
+                    <i class="fas fa-leaf fa-3x text-primary mb-3 d-block opacity-50"></i>
+                    <h5 class="fw-bold">No Active Subscription</h5>
+                    <p class="text-muted">Get access to all our yoga classes with a subscription plan.</p>
+                    <a href="{{ url_for('bookings.checkout') }}" class="btn btn-primary rounded-pill px-5">Choose a Plan</a>
+                </div>
+                {% endif %}
+
+                <!-- Enrolled Classes -->
+                <div class="dashboard-card mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">My Classes</h5>
+                        <a href="{{ url_for('classes.list_classes') }}" class="btn btn-sm btn-outline-primary rounded-pill">Browse Classes</a>
+                    </div>
+                    {% if upcoming_enrollments %}
+                    <div class="row g-3">
+                        {% for enrollment in upcoming_enrollments %}
+                        <div class="col-md-6">
+                            <div class="enrolled-class-item">
+                                <div class="d-flex gap-3 align-items-center">
+                                    <img src="{{ enrollment.yoga_class.image_url or 'https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=200&fit=crop' }}"
+                                         alt="{{ enrollment.yoga_class.title }}" class="enrolled-class-img">
+                                    <div class="flex-grow-1">
+                                        <div class="fw-semibold small">{{ enrollment.yoga_class.title }}</div>
+                                        <div class="text-muted x-small">
+                                            <i class="fas fa-clock me-1"></i>{{ enrollment.yoga_class.start_time }}
+                                            · {{ enrollment.yoga_class.duration }}min
+                                        </div>
+                                        <div class="text-muted x-small">
+                                            <i class="fas fa-user me-1"></i>{{ enrollment.yoga_class.instructor.name }}
+                                        </div>
+                                        {% if enrollment.yoga_class.id not in rated_class_ids %}
+                                        <a href="{{ url_for('classes.class_detail', class_id=enrollment.yoga_class.id) }}#reviewForm"
+                                           class="btn btn-xs btn-outline-warning mt-1" style="font-size:0.7rem; padding:2px 8px;">
+                                            Rate this class
+                                        </a>
+                                        {% else %}
+                                        <span class="badge bg-success mt-1" style="font-size:0.65rem;">Rated</span>
+                                        {% endif %}
+                                    </div>
+                                    <form method="POST" action="{{ url_for('enrollments.delete_enrollment', enrollment_id=enrollment.id) }}"
+                                          onsubmit="return confirm('Remove this class from your schedule?')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-light text-danger" title="Remove">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-calendar-times fa-2x mb-2 d-block opacity-25"></i>
+                        <p class="mb-2">No classes enrolled yet.</p>
+                        {% if active_booking %}
+                        <a href="{{ url_for('classes.list_classes') }}" class="btn btn-sm btn-outline-primary rounded-pill">Browse & Enroll</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Booking History -->
+                <div class="dashboard-card">
+                    <h5 class="fw-bold mb-3">Booking History</h5>
+                    {% if all_bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Plan</th>
+                                    <th>Start</th>
+                                    <th>End</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in all_bookings %}
+                                <tr>
+                                    <td><strong>{{ booking.plan.name }}</strong></td>
+                                    <td>{{ booking.start_date.strftime('%d %b %Y') }}</td>
+                                    <td>{{ booking.end_date.strftime('%d %b %Y') }}</td>
+                                    <td>${{ booking.total_price }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if booking.status == 'active' and booking.end_date >= today %}success{% elif booking.status == 'cancelled' %}danger{% else %}secondary{% endif %}">
+                                            {{ booking.status.title() }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-3">No booking history yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

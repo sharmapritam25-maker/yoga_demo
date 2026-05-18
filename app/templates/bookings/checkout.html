@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container">
+        <h1 class="page-hero-title">Complete Your Booking</h1>
+        <p class="page-hero-subtitle">Select your plan and classes in just a few steps.</p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <!-- Wizard Steps -->
+        <div class="checkout-steps mb-5">
+            <div class="step active" id="step-ind-1"><span class="step-num">1</span><span class="step-label">Choose Plan</span></div>
+            <div class="step-line"></div>
+            <div class="step" id="step-ind-2"><span class="step-num">2</span><span class="step-label">Select Classes</span></div>
+            <div class="step-line"></div>
+            <div class="step" id="step-ind-3"><span class="step-num">3</span><span class="step-label">Payment</span></div>
+        </div>
+
+        <form method="POST" action="{{ url_for('bookings.checkout') }}" id="checkoutForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- Step 1: Plan Selection -->
+            <div class="checkout-step-panel" id="panel-1">
+                <h3 class="fw-bold mb-4">Select Your Subscription Plan</h3>
+                <div class="row g-4">
+                    {% for plan in plans %}
+                    <div class="col-lg-3 col-md-6">
+                        <label class="plan-select-card {% if plan.is_popular %}popular{% endif %}" for="plan_{{ plan.id }}">
+                            <input type="radio" name="plan_id" id="plan_{{ plan.id }}" value="{{ plan.id }}"
+                                   class="plan-radio visually-hidden"
+                                   {% if request.args.get('plan') == plan.id|string %}checked{% endif %}>
+                            {% if plan.is_popular %}<div class="popular-badge">Most Popular</div>{% endif %}
+                            <div class="plan-icon-sm mb-2">
+                                <i class="fas fa-{% if plan.duration_days == 7 %}bolt{% elif plan.duration_days == 30 %}leaf{% elif plan.duration_days == 90 %}gem{% else %}crown{% endif %}"></i>
+                            </div>
+                            <h5 class="plan-name">{{ plan.name }}</h5>
+                            <div class="plan-price-sm">
+                                <span class="currency">$</span><span class="amount">{{ plan.price }}</span>
+                            </div>
+                            {% if plan.discount_percent > 0 %}
+                            <span class="badge bg-success mt-1">{{ plan.discount_percent }}% OFF</span>
+                            {% endif %}
+                            <p class="small text-muted mt-2">{{ plan.duration_days }} days access</p>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-primary rounded-pill px-5 mt-4" onclick="nextStep(2)">
+                    Continue to Classes <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+            </div>
+
+            <!-- Step 2: Class Selection -->
+            <div class="checkout-step-panel d-none" id="panel-2">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold mb-0">Select Your Classes</h3>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-filter" onclick="filterClasses('all')">All</button>
+                        <button type="button" class="btn btn-sm btn-filter" onclick="filterClasses('morning')">
+                            <i class="fas fa-sun me-1 text-warning"></i>Morning
+                        </button>
+                        <button type="button" class="btn btn-sm btn-filter" onclick="filterClasses('evening')">
+                            <i class="fas fa-moon me-1 text-primary"></i>Evening
+                        </button>
+                    </div>
+                </div>
+                <p class="text-muted mb-4">Choose as many classes as you'd like for your subscription period.</p>
+                <div class="row g-3" id="classGrid">
+                    {% for cls in classes %}
+                    <div class="col-md-4 class-item" data-time="{{ cls.time_of_day }}">
+                        <label class="class-select-card" for="class_{{ cls.id }}">
+                            <input type="checkbox" name="class_ids" id="class_{{ cls.id }}" value="{{ cls.id }}" class="class-checkbox visually-hidden">
+                            <div class="d-flex gap-3 align-items-start">
+                                <img src="{{ cls.image_url or 'https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=200&fit=crop' }}"
+                                     alt="{{ cls.title }}" class="class-select-img">
+                                <div>
+                                    <div class="d-flex gap-1 mb-1">
+                                        <span class="badge-time {{ cls.time_of_day }}" style="font-size:0.6rem;">{{ cls.time_of_day.title() }}</span>
+                                    </div>
+                                    <div class="fw-semibold small">{{ cls.title }}</div>
+                                    <div class="text-muted x-small">{{ cls.start_time }} · {{ cls.duration }}min · {{ cls.difficulty }}</div>
+                                    <div class="text-muted x-small">{{ cls.instructor.name }}</div>
+                                </div>
+                            </div>
+                            <div class="class-check-mark"><i class="fas fa-check"></i></div>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-4 d-flex gap-3">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="nextStep(1)">
+                        <i class="fas fa-arrow-left me-2"></i>Back
+                    </button>
+                    <button type="button" class="btn btn-primary rounded-pill px-5" onclick="nextStep(3)">
+                        Review & Pay <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Payment -->
+            <div class="checkout-step-panel d-none" id="panel-3">
+                <div class="row g-5">
+                    <div class="col-lg-7">
+                        <h3 class="fw-bold mb-4">Payment Details</h3>
+                        <div class="payment-methods mb-4">
+                            <label class="payment-method-option" for="pay_card">
+                                <input type="radio" name="payment_method" id="pay_card" value="mock_card" checked class="visually-hidden">
+                                <i class="far fa-credit-card fa-lg me-3 text-primary"></i>
+                                <div>
+                                    <div class="fw-semibold">Credit / Debit Card</div>
+                                    <div class="text-muted small">Demo mode — no real charge</div>
+                                </div>
+                                <div class="payment-check ms-auto"><i class="fas fa-check"></i></div>
+                            </label>
+                            <label class="payment-method-option mt-2" for="pay_upi">
+                                <input type="radio" name="payment_method" id="pay_upi" value="mock_upi" class="visually-hidden">
+                                <i class="fas fa-mobile-alt fa-lg me-3 text-success"></i>
+                                <div>
+                                    <div class="fw-semibold">UPI / Wallet</div>
+                                    <div class="text-muted small">Demo mode — instant confirmation</div>
+                                </div>
+                                <div class="payment-check ms-auto"><i class="fas fa-check"></i></div>
+                            </label>
+                        </div>
+
+                        <div class="payment-form-demo p-4 rounded-3 border mb-4">
+                            <div class="text-center py-2">
+                                <i class="fas fa-lock text-success fa-2x mb-2 d-block"></i>
+                                <p class="text-muted mb-0">This is a demo environment. No real payment is processed.<br>Click "Confirm Booking" to simulate payment.</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3">
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="nextStep(2)">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </button>
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 flex-grow-1">
+                                <i class="fas fa-check me-2"></i>Confirm Booking
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="col-lg-5">
+                        <div class="order-summary-card">
+                            <h5 class="fw-bold mb-4">Order Summary</h5>
+                            <div id="summaryPlan" class="summary-row mb-2">
+                                <span class="text-muted">Plan</span>
+                                <span class="fw-semibold" id="summaryPlanName">—</span>
+                            </div>
+                            <div id="summaryClasses" class="summary-classes mb-3">
+                                <span class="text-muted small">Selected classes</span>
+                                <div id="summaryClassList" class="mt-2"></div>
+                            </div>
+                            <hr>
+                            <div class="summary-row">
+                                <span class="fw-bold">Total</span>
+                                <span class="fw-bold text-primary fs-5" id="summaryTotal">$0.00</span>
+                            </div>
+                            <div class="text-muted small mt-2">
+                                <i class="fas fa-shield-alt me-1 text-success"></i>Secure mock checkout
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const planData = {
+    {% for plan in plans %}
+    {{ plan.id }}: { name: '{{ plan.name }}', price: {{ plan.price }} },
+    {% endfor %}
+};
+
+let currentStep = 1;
+
+function nextStep(step) {
+    if (step === 2) {
+        const selected = document.querySelector('input[name="plan_id"]:checked');
+        if (!selected) { alert('Please select a subscription plan.'); return; }
+    }
+    document.getElementById(`panel-${currentStep}`).classList.add('d-none');
+    document.getElementById(`panel-${step}`).classList.remove('d-none');
+    document.getElementById(`step-ind-${currentStep}`).classList.remove('active');
+    document.getElementById(`step-ind-${step}`).classList.add('active');
+    currentStep = step;
+    if (step === 3) updateSummary();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function filterClasses(time) {
+    document.querySelectorAll('.class-item').forEach(el => {
+        el.style.display = (time === 'all' || el.dataset.time === time) ? '' : 'none';
+    });
+}
+
+function updateSummary() {
+    const planInput = document.querySelector('input[name="plan_id"]:checked');
+    if (planInput) {
+        const plan = planData[planInput.value];
+        document.getElementById('summaryPlanName').textContent = plan.name;
+        document.getElementById('summaryTotal').textContent = '$' + plan.price.toFixed(2);
+    }
+    const checked = document.querySelectorAll('input[name="class_ids"]:checked');
+    const list = document.getElementById('summaryClassList');
+    list.innerHTML = checked.length === 0
+        ? '<span class="text-muted small">No classes selected</span>'
+        : Array.from(checked).map(cb => {
+            const label = cb.closest('label');
+            const title = label.querySelector('.fw-semibold').textContent;
+            return `<div class="small text-muted"><i class="fas fa-check-circle text-success me-1"></i>${title}</div>`;
+        }).join('');
+}
+
+// Visual feedback for plan cards
+document.querySelectorAll('.plan-radio').forEach(r => {
+    r.addEventListener('change', () => {
+        document.querySelectorAll('.plan-select-card').forEach(c => c.classList.remove('selected'));
+        r.closest('.plan-select-card').classList.add('selected');
+    });
+});
+
+// Visual feedback for class checkboxes
+document.querySelectorAll('.class-checkbox').forEach(cb => {
+    cb.addEventListener('change', () => {
+        cb.closest('.class-select-card').classList.toggle('selected', cb.checked);
+    });
+});
+
+// Payment method visual
+document.querySelectorAll('input[name="payment_method"]').forEach(r => {
+    r.addEventListener('change', () => {
+        document.querySelectorAll('.payment-method-option').forEach(o => o.classList.remove('selected'));
+        r.closest('.payment-method-option').classList.add('selected');
+    });
+});
+
+// Pre-select plan from URL
+const urlParams = new URLSearchParams(window.location.search);
+const preselect = urlParams.get('plan');
+if (preselect) {
+    const r = document.getElementById(`plan_${preselect}`);
+    if (r) { r.checked = true; r.closest('.plan-select-card').classList.add('selected'); }
+}
+</script>
+{% endblock %}

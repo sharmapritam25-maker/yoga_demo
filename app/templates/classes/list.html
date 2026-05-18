@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}Browse Classes{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container">
+        <h1 class="page-hero-title">Browse Yoga Classes</h1>
+        <p class="page-hero-subtitle">Find the perfect class for your practice level and schedule.</p>
+    </div>
+</section>
+
+<section class="section-padding bg-light-alt">
+    <div class="container">
+        <!-- Filter Bar -->
+        <div class="filter-card mb-4">
+            <form method="GET" action="{{ url_for('classes.list_classes') }}" id="filterForm">
+                <div class="row g-3 align-items-end">
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label small fw-semibold">Search</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" name="search" class="form-control" placeholder="Search classes..."
+                                   value="{{ filters.search or '' }}">
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label small fw-semibold">Time of Day</label>
+                        <select name="time" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Times</option>
+                            <option value="morning" {% if filters.time == 'morning' %}selected{% endif %}>Morning</option>
+                            <option value="evening" {% if filters.time == 'evening' %}selected{% endif %}>Evening</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label small fw-semibold">Class Type</label>
+                        <select name="type" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Types</option>
+                            {% for t in class_types %}
+                            <option value="{{ t }}" {% if filters.type == t %}selected{% endif %}>{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label small fw-semibold">Difficulty</label>
+                        <select name="difficulty" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Levels</option>
+                            <option value="Beginner" {% if filters.difficulty == 'Beginner' %}selected{% endif %}>Beginner</option>
+                            <option value="Intermediate" {% if filters.difficulty == 'Intermediate' %}selected{% endif %}>Intermediate</option>
+                            <option value="Advanced" {% if filters.difficulty == 'Advanced' %}selected{% endif %}>Advanced</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label small fw-semibold">Instructor</label>
+                        <select name="instructor" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Instructors</option>
+                            {% for inst in instructors %}
+                            <option value="{{ inst.id }}" {% if filters.instructor == inst.id|string %}selected{% endif %}>{{ inst.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-1">
+                        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter"></i></button>
+                    </div>
+                </div>
+                {% if filters.search or filters.time or filters.type or filters.difficulty or filters.instructor %}
+                <div class="mt-2">
+                    <a href="{{ url_for('classes.list_classes') }}" class="btn btn-link btn-sm p-0 text-muted">
+                        <i class="fas fa-times me-1"></i>Clear all filters
+                    </a>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Results -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <p class="text-muted mb-0">Showing <strong>{{ classes|length }}</strong> class{{ 'es' if classes|length != 1 }}</p>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('classes.morning_classes') }}" class="btn btn-sm btn-filter {% if active_filter == 'morning' %}active{% endif %}">
+                    <i class="fas fa-sun me-1 text-warning"></i>Morning
+                </a>
+                <a href="{{ url_for('classes.evening_classes') }}" class="btn btn-sm btn-filter {% if active_filter == 'evening' %}active{% endif %}">
+                    <i class="fas fa-moon me-1 text-primary"></i>Evening
+                </a>
+            </div>
+        </div>
+
+        {% if classes %}
+        <div class="row g-4">
+            {% for cls in classes %}
+            <div class="col-lg-4 col-md-6">
+                <div class="class-card h-100">
+                    <div class="class-card-img-wrap">
+                        <img src="{{ cls.image_url or 'https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=800&fit=crop' }}"
+                             alt="{{ cls.title }}" class="class-card-img" loading="lazy">
+                        <div class="class-card-badges">
+                            <span class="badge-time {{ cls.time_of_day }}">
+                                <i class="fas fa-{{ 'sun' if cls.time_of_day == 'morning' else 'moon' }} me-1"></i>
+                                {{ cls.time_of_day.title() }}
+                            </span>
+                            <span class="badge-difficulty {{ cls.difficulty.lower() }}">{{ cls.difficulty }}</span>
+                        </div>
+                        {% if cls.spots_left() == 0 %}
+                        <div class="class-full-overlay">FULL</div>
+                        {% endif %}
+                    </div>
+                    <div class="class-card-body">
+                        <div class="d-flex align-items-start justify-content-between mb-1">
+                            <span class="class-type-label">{{ cls.class_type }}</span>
+                            {% if cls.avg_rating() > 0 %}
+                            <div class="rating-mini">
+                                <i class="fas fa-star text-warning"></i>
+                                <span>{{ cls.avg_rating() }} ({{ cls.rating_count() }})</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <h5 class="class-card-title">{{ cls.title }}</h5>
+                        <div class="class-meta d-flex gap-3 text-muted small mb-3">
+                            <span><i class="fas fa-clock me-1"></i>{{ cls.start_time }}</span>
+                            <span><i class="fas fa-hourglass-half me-1"></i>{{ cls.duration }} min</span>
+                            <span class="{% if cls.spots_left() < 5 %}text-danger{% endif %}">
+                                <i class="fas fa-users me-1"></i>{{ cls.spots_left() }} spots
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="instructor-mini d-flex align-items-center gap-2">
+                                <div class="instructor-mini-avatar">{{ cls.instructor.name[0] }}</div>
+                                <span class="small">{{ cls.instructor.name }}</span>
+                            </div>
+                            <a href="{{ url_for('classes.class_detail', class_id=cls.id) }}" class="btn btn-outline-primary btn-sm rounded-pill">
+                                Details <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state text-center py-5">
+            <div class="empty-state-icon mb-3"><i class="fas fa-search"></i></div>
+            <h4>No classes found</h4>
+            <p class="text-muted">Try adjusting your filters or <a href="{{ url_for('classes.list_classes') }}">view all classes</a>.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

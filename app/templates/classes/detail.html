@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% block title %}{{ yoga_class.title }}{% endblock %}
+
+{% block content %}
+<section class="class-detail-hero" style="background-image: url('{{ yoga_class.image_url or 'https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=1200&fit=crop' }}');">
+    <div class="class-detail-hero-overlay"></div>
+    <div class="container py-5 position-relative">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb breadcrumb-light">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('classes.list_classes') }}">Classes</a></li>
+                <li class="breadcrumb-item active">{{ yoga_class.title }}</li>
+            </ol>
+        </nav>
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="d-flex gap-2 mb-3">
+                    <span class="badge-time {{ yoga_class.time_of_day }} px-3 py-2">
+                        <i class="fas fa-{{ 'sun' if yoga_class.time_of_day == 'morning' else 'moon' }} me-2"></i>
+                        {{ yoga_class.time_of_day.title() }}
+                    </span>
+                    <span class="badge-difficulty {{ yoga_class.difficulty.lower() }} px-3 py-2">{{ yoga_class.difficulty }}</span>
+                    <span class="badge bg-dark text-white px-3 py-2">{{ yoga_class.class_type }}</span>
+                </div>
+                <h1 class="display-5 fw-bold text-white mb-3">{{ yoga_class.title }}</h1>
+                <div class="d-flex gap-4 text-white-75 mb-4">
+                    <span><i class="fas fa-clock me-2"></i>{{ yoga_class.start_time }}</span>
+                    <span><i class="fas fa-hourglass-half me-2"></i>{{ yoga_class.duration }} min</span>
+                    <span><i class="fas fa-calendar me-2"></i>{{ yoga_class.day_of_week }}</span>
+                    <span class="{% if yoga_class.spots_left() < 5 %}text-warning{% endif %}">
+                        <i class="fas fa-users me-2"></i>{{ yoga_class.spots_left() }} / {{ yoga_class.capacity }} spots
+                    </span>
+                </div>
+                {% if yoga_class.avg_rating() > 0 %}
+                <div class="d-flex align-items-center gap-2">
+                    {% for i in range(5) %}
+                    <i class="fas fa-star {% if i < yoga_class.avg_rating()|int %}text-warning{% else %}text-muted{% endif %}"></i>
+                    {% endfor %}
+                    <span class="text-white">{{ yoga_class.avg_rating() }} ({{ yoga_class.rating_count() }} reviews)</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="row g-5">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <!-- Description -->
+                <div class="content-card mb-4">
+                    <h3 class="content-card-title">About This Class</h3>
+                    <p class="text-muted lead">{{ yoga_class.description }}</p>
+                </div>
+
+                <!-- Instructor -->
+                <div class="content-card mb-4">
+                    <h3 class="content-card-title">Your Instructor</h3>
+                    <div class="instructor-profile d-flex gap-4 align-items-start">
+                        <img src="{{ yoga_class.instructor.image_url or 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=200&fit=crop' }}"
+                             alt="{{ yoga_class.instructor.name }}" class="instructor-profile-img">
+                        <div>
+                            <h4 class="mb-1">{{ yoga_class.instructor.name }}</h4>
+                            <p class="text-primary small mb-2">{{ yoga_class.instructor.specialization }}</p>
+                            <p class="text-muted mb-2">{{ yoga_class.instructor.bio[:200] }}...</p>
+                            <div class="d-flex gap-3 text-muted small">
+                                <span><i class="fas fa-award me-1 text-primary"></i>{{ yoga_class.instructor.experience_years }} years exp.</span>
+                                <span><i class="fas fa-star me-1 text-warning"></i>{{ yoga_class.instructor.avg_rating() }} rating</span>
+                            </div>
+                            <a href="{{ url_for('instructors.instructor_detail', instructor_id=yoga_class.instructor.id) }}" class="btn btn-outline-primary btn-sm rounded-pill mt-3">
+                                View Full Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews -->
+                <div class="content-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="content-card-title mb-0">Student Reviews</h3>
+                        {% if current_user.is_authenticated %}
+                        <button class="btn btn-outline-primary btn-sm rounded-pill" data-bs-toggle="collapse" data-bs-target="#reviewForm">
+                            <i class="fas fa-pen me-1"></i>Write Review
+                        </button>
+                        {% endif %}
+                    </div>
+
+                    {% if current_user.is_authenticated %}
+                    <div class="collapse mb-4" id="reviewForm">
+                        <div class="review-form-card">
+                            <form method="POST" action="{{ url_for('ratings.create_rating') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="class_id" value="{{ yoga_class.id }}">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Your Rating</label>
+                                    <div class="star-rating-input" id="starRating">
+                                        {% for i in range(1, 6) %}
+                                        <button type="button" class="star-btn" data-val="{{ i }}">
+                                            <i class="fas fa-star"></i>
+                                        </button>
+                                        {% endfor %}
+                                    </div>
+                                    <input type="hidden" name="rating" id="ratingValue" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Your Review (optional)</label>
+                                    <textarea name="comment" class="form-control" rows="3" placeholder="Share your experience with this class..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary rounded-pill px-4">Submit Review</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if ratings %}
+                    {% for review in ratings %}
+                    <div class="review-item mb-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="reviewer-avatar">{{ (review.user.name or review.user.username)[0].upper() }}</div>
+                                <div>
+                                    <div class="fw-semibold">{{ review.user.name or review.user.username }}</div>
+                                    <div class="text-muted small">{{ review.created_at.strftime('%B %d, %Y') }}</div>
+                                </div>
+                            </div>
+                            <div class="stars-display">
+                                {% for i in range(5) %}
+                                <i class="fas fa-star {% if i < review.rating %}text-warning{% else %}text-light-muted{% endif %}" style="font-size:0.85rem;"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% if review.comment %}
+                        <p class="text-muted mb-0 ps-5">{{ review.comment }}</p>
+                        {% endif %}
+                    </div>
+                    {% if not loop.last %}<hr class="review-divider">{% endif %}
+                    {% endfor %}
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-comment-alt fa-2x mb-2 d-block opacity-25"></i>
+                        No reviews yet. Be the first to review this class!
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="booking-sidebar sticky-top" style="top: 80px;">
+                    <div class="booking-card">
+                        <h4 class="booking-card-title">Book This Class</h4>
+                        <div class="booking-meta mb-4">
+                            <div class="booking-meta-item">
+                                <i class="fas fa-clock text-primary"></i>
+                                <span>{{ yoga_class.start_time }}</span>
+                            </div>
+                            <div class="booking-meta-item">
+                                <i class="fas fa-hourglass-half text-primary"></i>
+                                <span>{{ yoga_class.duration }} minutes</span>
+                            </div>
+                            <div class="booking-meta-item">
+                                <i class="fas fa-layer-group text-primary"></i>
+                                <span>{{ yoga_class.difficulty }}</span>
+                            </div>
+                            <div class="booking-meta-item">
+                                <i class="fas fa-users text-primary"></i>
+                                <span>{{ yoga_class.spots_left() }} spots remaining</span>
+                            </div>
+                            <div class="booking-meta-item">
+                                <i class="fas fa-calendar text-primary"></i>
+                                <span>{{ yoga_class.day_of_week }}</span>
+                            </div>
+                        </div>
+                        {% if yoga_class.spots_left() > 0 %}
+                        <a href="{{ url_for('bookings.checkout') }}" class="btn btn-primary w-100 rounded-pill py-3 fw-semibold">
+                            <i class="fas fa-ticket-alt me-2"></i>Book Now
+                        </a>
+                        {% else %}
+                        <button class="btn btn-secondary w-100 rounded-pill py-3" disabled>Class Full</button>
+                        {% endif %}
+                        <p class="text-center text-muted small mt-3">
+                            <i class="fas fa-lock me-1"></i>Secure booking via subscription plan
+                        </p>
+                    </div>
+
+                    {% if related %}
+                    <div class="related-classes mt-4">
+                        <h5 class="fw-semibold mb-3">Related Classes</h5>
+                        {% for rc in related %}
+                        <a href="{{ url_for('classes.class_detail', class_id=rc.id) }}" class="related-class-item d-flex gap-3 align-items-center mb-3">
+                            <img src="{{ rc.image_url or 'https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=100&fit=crop' }}"
+                                 alt="{{ rc.title }}" class="related-class-img">
+                            <div>
+                                <div class="fw-semibold small">{{ rc.title }}</div>
+                                <div class="text-muted x-small">{{ rc.start_time }} · {{ rc.duration }} min</div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const starBtns = document.querySelectorAll('.star-btn');
+const ratingInput = document.getElementById('ratingValue');
+starBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+        ratingInput.value = btn.dataset.val;
+        starBtns.forEach((b, i) => {
+            b.classList.toggle('active', i <= idx);
+        });
+    });
+    btn.addEventListener('mouseover', () => {
+        starBtns.forEach((b, i) => b.classList.toggle('hover', i <= idx));
+    });
+    btn.addEventListener('mouseout', () => {
+        starBtns.forEach(b => b.classList.remove('hover'));
+    });
+});
+</script>
+{% endblock %}

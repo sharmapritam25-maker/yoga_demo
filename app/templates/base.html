@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ZenFlow Yoga{% endblock %} | ZenFlow Yoga Studio</title>
+    <meta name="description" content="{% block meta_desc %}Transform your mind and body with ZenFlow Yoga — morning and evening classes for all levels.{% endblock %}">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top shadow-sm" id="mainNav">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.index') }}">
+                <div class="brand-icon">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <span class="brand-text">ZenFlow<span class="text-accent">Yoga</span></span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'classes' in request.endpoint %}active{% endif %}" href="{{ url_for('classes.list_classes') }}">Classes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'instructors' in request.endpoint %}active{% endif %}" href="{{ url_for('instructors.list_instructors') }}">Instructors</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'subscriptions' in request.endpoint %}active{% endif %}" href="{{ url_for('subscriptions.list_subscriptions') }}">Plans</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}" href="{{ url_for('main.about') }}">About</a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
+                            <i class="fas fa-th-large me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+                            <div class="user-avatar-sm">{{ (current_user.name or current_user.username)[0].upper() }}</div>
+                            {{ current_user.name or current_user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                            <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="fas fa-user me-2 text-primary"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('main.dashboard') }}"><i class="fas fa-calendar me-2 text-primary"></i>My Classes</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary rounded-pill px-4" href="{{ url_for('auth.register') }}">Join Free</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container position-fixed top-0 end-0 p-3" style="z-index:1100; margin-top:70px;">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show shadow" role="alert">
+            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-section mt-5">
+        <div class="container py-5">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <a class="navbar-brand d-flex align-items-center gap-2 mb-3" href="{{ url_for('main.index') }}">
+                        <div class="brand-icon"><i class="fas fa-leaf"></i></div>
+                        <span class="brand-text text-white">ZenFlow<span class="text-accent">Yoga</span></span>
+                    </a>
+                    <p class="text-muted-light mb-4">Transform your mind, body and spirit through the ancient practice of yoga. Join our community of thousands of practitioners.</p>
+                    <div class="social-links d-flex gap-3">
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 class="footer-heading">Studio</h6>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('main.about') }}">About Us</a></li>
+                        <li><a href="{{ url_for('instructors.list_instructors') }}">Instructors</a></li>
+                        <li><a href="{{ url_for('main.faq') }}">FAQ</a></li>
+                        <li><a href="{{ url_for('main.contact') }}">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 class="footer-heading">Classes</h6>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('classes.morning_classes') }}">Morning Classes</a></li>
+                        <li><a href="{{ url_for('classes.evening_classes') }}">Evening Classes</a></li>
+                        <li><a href="{{ url_for('classes.list_classes') }}?type=Hatha">Hatha</a></li>
+                        <li><a href="{{ url_for('classes.list_classes') }}?type=Vinyasa">Vinyasa</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h6 class="footer-heading">Contact Us</h6>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-map-marker-alt me-2 text-accent"></i>123 Harmony Lane, Wellness District</li>
+                        <li><i class="fas fa-phone me-2 text-accent"></i>+1 (555) 123-4567</li>
+                        <li><i class="fas fa-envelope me-2 text-accent"></i>hello@zenflow.yoga</li>
+                        <li><i class="fas fa-clock me-2 text-accent"></i>Mon–Sun: 5:30 AM – 9:00 PM</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="footer-divider mt-4">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-muted-light small">
+                    &copy; 2026 ZenFlow Yoga Studio. All rights reserved.
+                </div>
+                <div class="col-md-6 text-md-end small text-muted-light">
+                    <a href="#" class="footer-policy">Privacy Policy</a> &bull;
+                    <a href="#" class="footer-policy">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

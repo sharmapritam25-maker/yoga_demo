@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{ instructor.name }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+    <div class="container">
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-4">
+                <div class="instructor-detail-card sticky-top" style="top:80px;">
+                    <img src="{{ instructor.image_url or 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=600&fit=crop' }}"
+                         alt="{{ instructor.name }}" class="instructor-detail-img">
+                    <div class="p-4">
+                        <h2 class="fw-bold mb-1">{{ instructor.name }}</h2>
+                        <p class="text-primary mb-3">{{ instructor.specialization }}</p>
+                        <div class="d-flex gap-4 text-center mb-4">
+                            <div>
+                                <div class="fw-bold fs-5">{{ instructor.experience_years }}</div>
+                                <div class="text-muted small">Years Exp.</div>
+                            </div>
+                            <div>
+                                <div class="fw-bold fs-5">{{ instructor.avg_rating() }}★</div>
+                                <div class="text-muted small">Rating</div>
+                            </div>
+                            <div>
+                                <div class="fw-bold fs-5">{{ classes|length }}</div>
+                                <div class="text-muted small">Classes</div>
+                            </div>
+                        </div>
+                        {% if instructor.certifications %}
+                        <div class="certifications mb-4">
+                            <h6 class="fw-semibold mb-2">Certifications</h6>
+                            {% for cert in instructor.certifications.split(',') %}
+                            <span class="badge bg-light text-dark me-1 mb-1">{{ cert.strip() }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <a href="{{ url_for('bookings.checkout') }}" class="btn btn-primary w-100 rounded-pill">Book a Class</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb" class="mb-4">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('instructors.list_instructors') }}">Instructors</a></li>
+                        <li class="breadcrumb-item active">{{ instructor.name }}</li>
+                    </ol>
+                </nav>
+                <div class="content-card mb-4">
+                    <h3 class="content-card-title">About {{ instructor.name }}</h3>
+                    <p class="text-muted">{{ instructor.bio }}</p>
+                </div>
+                <div class="content-card">
+                    <h3 class="content-card-title">Classes by {{ instructor.name }}</h3>
+                    <div class="row g-3 mt-1">
+                        {% for cls in classes %}
+                        <div class="col-md-6">
+                            <a href="{{ url_for('classes.class_detail', class_id=cls.id) }}" class="class-mini-card d-flex gap-3 align-items-center">
+                                <img src="{{ cls.image_url or 'https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=200&fit=crop' }}"
+                                     alt="{{ cls.title }}" class="class-mini-img">
+                                <div>
+                                    <div class="fw-semibold small">{{ cls.title }}</div>
+                                    <div class="text-muted x-small">{{ cls.time_of_day.title() }} · {{ cls.start_time }}</div>
+                                    <span class="badge-difficulty {{ cls.difficulty.lower() }} mt-1" style="font-size:0.65rem;">{{ cls.difficulty }}</span>
+                                </div>
+                            </a>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No active classes at this time.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

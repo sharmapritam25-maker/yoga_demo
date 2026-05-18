@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}FAQ{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container text-center">
+        <h1 class="page-hero-title">Frequently Asked Questions</h1>
+        <p class="page-hero-subtitle">Everything you need to know about ZenFlow Yoga.</p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                {% set faqs = [
+                    ("What styles of yoga do you offer?", "We offer Hatha, Vinyasa, Ashtanga, Yin, Restorative, Power Yoga, and Kundalini. Each style has unique benefits — our instructors can help you find the right fit."),
+                    ("Do I need prior yoga experience?", "Absolutely not! We welcome complete beginners. Our beginner-friendly classes are designed to introduce yoga safely, with detailed guidance from certified instructors."),
+                    ("What should I bring to class?", "Just yourself and comfortable, stretchy clothing. We provide mats, blocks, and straps. Bring water and arrive 5 minutes early if it's your first time."),
+                    ("How do subscriptions work?", "Choose a Weekly, Monthly, Quarterly, or Yearly plan. Once active, you can enroll in any of our scheduled classes. Your access lasts for the plan duration."),
+                    ("Can I cancel my subscription?", "Yes, you can cancel at any time from your dashboard. Your access continues until the end of your paid period."),
+                    ("How many classes can I attend?", "All plans include unlimited class access. You can attend as many sessions as you like within your subscription period."),
+                    ("What if a class is full?", "Class capacity is limited for quality instruction. If a class is full, you'll see 'Class Full' and can choose another session or time slot."),
+                    ("Are there morning and evening options?", "Yes! We offer classes starting from 6:00 AM for early birds and evening sessions through 9:00 PM for those with busy daytime schedules."),
+                    ("Do you offer private sessions?", "Private sessions are available for Quarterly and Yearly plan members. Contact us at hello@zenflow.yoga to schedule."),
+                    ("How do I leave a review?", "After attending a class, visit the class page or your dashboard and click 'Rate this class'. Your honest feedback helps our community!"),
+                ] %}
+
+                <div class="accordion" id="faqAccordion">
+                    {% for q, a in faqs %}
+                    <div class="accordion-item border-0 mb-3 rounded-3 shadow-sm">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button {% if not loop.first %}collapsed{% endif %} rounded-3 fw-semibold"
+                                    type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}">
+                                {{ q }}
+                            </button>
+                        </h2>
+                        <div id="faq{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">{{ a }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="text-center mt-5">
+                    <p class="text-muted">Still have questions?</p>
+                    <a href="{{ url_for('main.contact') }}" class="btn btn-primary rounded-pill px-5">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

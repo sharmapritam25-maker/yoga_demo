@@ -1,0 +1,353 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-7">
+                <span class="badge-pill mb-3"><i class="fas fa-star me-1"></i>Rated #1 Yoga Studio</span>
+                <h1 class="hero-title">Find Your <span class="text-gradient">Inner Peace</span><br>Through Yoga</h1>
+                <p class="hero-subtitle">Transform your mind, body, and spirit with expert-led morning & evening yoga classes. Join thousands of practitioners on their wellness journey.</p>
+                <div class="hero-stats d-flex gap-4 mb-4">
+                    <div class="stat-item">
+                        <div class="stat-num">{{ morning_count + evening_count }}+</div>
+                        <div class="stat-label">Classes</div>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <div class="stat-num">{{ morning_count }}</div>
+                        <div class="stat-label">Morning</div>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <div class="stat-num">{{ evening_count }}</div>
+                        <div class="stat-label">Evening</div>
+                    </div>
+                </div>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('bookings.checkout') }}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-primary">
+                        Start Your Journey <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                    <a href="{{ url_for('classes.list_classes') }}" class="btn btn-outline-light btn-lg rounded-pill px-5">
+                        Browse Classes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="hero-scroll-indicator">
+        <i class="fas fa-chevron-down"></i>
+    </div>
+</section>
+
+<!-- Class Time Filter -->
+<section class="filter-bar-section py-4 bg-white shadow-sm sticky-below-nav">
+    <div class="container">
+        <div class="d-flex gap-3 align-items-center flex-wrap justify-content-center">
+            <span class="text-muted me-2">Explore by time:</span>
+            <a href="{{ url_for('classes.morning_classes') }}" class="btn btn-filter">
+                <i class="fas fa-sun me-2 text-warning"></i>Morning Classes
+            </a>
+            <a href="{{ url_for('classes.evening_classes') }}" class="btn btn-filter">
+                <i class="fas fa-moon me-2 text-primary"></i>Evening Classes
+            </a>
+            <a href="{{ url_for('classes.list_classes') }}?type=Beginner" class="btn btn-filter">
+                <i class="fas fa-seedling me-2 text-success"></i>Beginner Friendly
+            </a>
+            <a href="{{ url_for('classes.list_classes') }}" class="btn btn-filter">
+                <i class="fas fa-th me-2"></i>All Classes
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Classes -->
+<section class="section-padding bg-light-alt">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-badge">Our Classes</span>
+            <h2 class="section-title">Featured Yoga Classes</h2>
+            <p class="section-subtitle">From gentle beginners flows to challenging advanced practices — find what speaks to your soul.</p>
+        </div>
+        <div class="row g-4">
+            {% for cls in featured %}
+            <div class="col-lg-4 col-md-6">
+                <div class="class-card h-100">
+                    <div class="class-card-img-wrap">
+                        <img src="{{ cls.image_url or 'https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=800&fit=crop' }}"
+                             alt="{{ cls.title }}" class="class-card-img" loading="lazy">
+                        <div class="class-card-badges">
+                            <span class="badge-time {{ cls.time_of_day }}">
+                                <i class="fas fa-{{ 'sun' if cls.time_of_day == 'morning' else 'moon' }} me-1"></i>
+                                {{ cls.time_of_day.title() }}
+                            </span>
+                            <span class="badge-difficulty {{ cls.difficulty.lower() }}">{{ cls.difficulty }}</span>
+                        </div>
+                        <div class="class-card-overlay">
+                            <a href="{{ url_for('classes.class_detail', class_id=cls.id) }}" class="btn btn-light btn-sm rounded-pill">View Details</a>
+                        </div>
+                    </div>
+                    <div class="class-card-body">
+                        <div class="d-flex align-items-start justify-content-between mb-1">
+                            <span class="class-type-label">{{ cls.class_type }}</span>
+                            <div class="rating-mini">
+                                <i class="fas fa-star text-warning"></i>
+                                <span>{{ cls.avg_rating() if cls.avg_rating() > 0 else '—' }}</span>
+                            </div>
+                        </div>
+                        <h5 class="class-card-title">{{ cls.title }}</h5>
+                        <p class="class-card-desc">{{ cls.description[:100] }}...</p>
+                        <div class="class-meta d-flex gap-3 text-muted small mb-3">
+                            <span><i class="fas fa-clock me-1"></i>{{ cls.start_time }}</span>
+                            <span><i class="fas fa-hourglass-half me-1"></i>{{ cls.duration }} min</span>
+                            <span><i class="fas fa-users me-1"></i>{{ cls.spots_left() }} spots</span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="instructor-mini d-flex align-items-center gap-2">
+                                <div class="instructor-mini-avatar">{{ cls.instructor.name[0] }}</div>
+                                <span class="small">{{ cls.instructor.name }}</span>
+                            </div>
+                            <a href="{{ url_for('classes.class_detail', class_id=cls.id) }}" class="btn btn-outline-primary btn-sm rounded-pill">
+                                Explore <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{{ url_for('classes.list_classes') }}" class="btn btn-primary rounded-pill px-5 py-3">
+                View All Classes <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Benefits Section -->
+<section class="section-padding">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="section-badge">Why ZenFlow</span>
+                <h2 class="section-title">Why Choose Our Studio?</h2>
+                <div class="benefits-list mt-4">
+                    <div class="benefit-item d-flex gap-3 mb-4">
+                        <div class="benefit-icon"><i class="fas fa-certificate"></i></div>
+                        <div>
+                            <h5>Expert Certified Instructors</h5>
+                            <p class="text-muted mb-0">All our instructors hold RYT-200 or RYT-500 certifications and bring years of real-world experience.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-item d-flex gap-3 mb-4">
+                        <div class="benefit-icon"><i class="fas fa-calendar-alt"></i></div>
+                        <div>
+                            <h5>Flexible Scheduling</h5>
+                            <p class="text-muted mb-0">Morning sessions from 6 AM and evening sessions until 9 PM, 7 days a week to fit your lifestyle.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-item d-flex gap-3 mb-4">
+                        <div class="benefit-icon"><i class="fas fa-users"></i></div>
+                        <div>
+                            <h5>Small Class Sizes</h5>
+                            <p class="text-muted mb-0">We cap classes at 20 students so you always get personalized attention and guidance.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-item d-flex gap-3">
+                        <div class="benefit-icon"><i class="fas fa-heart"></i></div>
+                        <div>
+                            <h5>All Levels Welcome</h5>
+                            <p class="text-muted mb-0">Complete beginners to advanced practitioners — we have the right class for your journey.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="benefits-img-grid">
+                    <div class="benefits-img-main">
+                        <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&fit=crop" alt="Yoga class" class="rounded-4 shadow-lg">
+                    </div>
+                    <div class="benefits-img-stats">
+                        <div class="stat-card-mini">
+                            <div class="stat-mini-num">2,500+</div>
+                            <div class="stat-mini-label">Happy Students</div>
+                        </div>
+                        <div class="stat-card-mini mt-3">
+                            <div class="stat-mini-num">4.9★</div>
+                            <div class="stat-mini-label">Average Rating</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Instructors Preview -->
+<section class="section-padding bg-light-alt">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-badge">Our Team</span>
+            <h2 class="section-title">Meet Your Instructors</h2>
+            <p class="section-subtitle">Passionate, certified yoga teachers dedicated to your transformation.</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for instructor in instructors %}
+            <div class="col-lg-3 col-md-6">
+                <div class="instructor-card text-center h-100">
+                    <div class="instructor-img-wrap">
+                        <img src="{{ instructor.image_url or 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&fit=crop' }}"
+                             alt="{{ instructor.name }}" class="instructor-img" loading="lazy">
+                    </div>
+                    <div class="instructor-card-body p-4">
+                        <h5 class="instructor-name">{{ instructor.name }}</h5>
+                        <p class="instructor-spec text-muted small mb-2">{{ instructor.specialization }}</p>
+                        <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+                            <div class="stars-mini">
+                                {% for i in range(5) %}
+                                <i class="fas fa-star {% if i < instructor.avg_rating()|int %}text-warning{% else %}text-muted{% endif %}" style="font-size:0.75rem;"></i>
+                                {% endfor %}
+                            </div>
+                            <span class="small text-muted">{{ instructor.avg_rating() }}</span>
+                        </div>
+                        <a href="{{ url_for('instructors.instructor_detail', instructor_id=instructor.id) }}" class="btn btn-outline-primary btn-sm rounded-pill">View Profile</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{{ url_for('instructors.list_instructors') }}" class="btn btn-outline-primary rounded-pill px-5">
+                Meet All Instructors <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+<section class="section-padding" id="pricing">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-badge">Pricing</span>
+            <h2 class="section-title">Simple, Transparent Pricing</h2>
+            <p class="section-subtitle">Choose a plan that fits your practice. No hidden fees, cancel anytime.</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for plan in plans %}
+            <div class="col-lg-3 col-md-6">
+                <div class="pricing-card h-100 {% if plan.is_popular %}popular{% endif %}">
+                    {% if plan.is_popular %}<div class="popular-badge">Most Popular</div>{% endif %}
+                    <div class="pricing-card-header">
+                        <h5 class="plan-name">{{ plan.name }}</h5>
+                        <div class="plan-price">
+                            <span class="currency">$</span>
+                            <span class="amount">{{ plan.price }}</span>
+                            <span class="period">/{{ 'week' if plan.duration_days == 7 else ('month' if plan.duration_days == 30 else ('quarter' if plan.duration_days == 90 else 'year')) }}</span>
+                        </div>
+                        {% if plan.discount_percent > 0 %}
+                        <div class="plan-savings">Save {{ plan.discount_percent }}% — ${{ plan.savings() }} off</div>
+                        {% endif %}
+                        <p class="plan-desc">{{ plan.description }}</p>
+                    </div>
+                    <div class="pricing-card-body">
+                        <ul class="plan-features">
+                            {% for feature in plan.features[1:-1].replace('"', '').split(',') %}
+                            <li><i class="fas fa-check text-success me-2"></i>{{ feature.strip() }}</li>
+                            {% endfor %}
+                        </ul>
+                        <a href="{{ url_for('bookings.checkout') }}?plan={{ plan.id }}" class="btn {% if plan.is_popular %}btn-primary{% else %}btn-outline-primary{% endif %} w-100 rounded-pill mt-3">
+                            Get Started
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="section-padding bg-primary-soft">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-badge">Testimonials</span>
+            <h2 class="section-title">What Our Students Say</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="testimonial-card h-100">
+                    <div class="testimonial-stars mb-3">
+                        <i class="fas fa-star text-warning"></i><i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i><i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                    </div>
+                    <p class="testimonial-text">"ZenFlow completely changed my mornings. The sunrise Hatha class with Priya is magical — I arrive stressed and leave centered every single time."</p>
+                    <div class="testimonial-author d-flex align-items-center gap-3 mt-4">
+                        <div class="author-avatar">A</div>
+                        <div>
+                            <div class="author-name">Anika Verma</div>
+                            <div class="author-plan text-muted small">Monthly Member</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial-card h-100 featured">
+                    <div class="testimonial-stars mb-3">
+                        <i class="fas fa-star text-warning"></i><i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i><i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                    </div>
+                    <p class="testimonial-text">"I've tried many yoga studios but nothing compares to ZenFlow. The instructors are world-class and the evening Yin class with Sarah is exactly what I need after work."</p>
+                    <div class="testimonial-author d-flex align-items-center gap-3 mt-4">
+                        <div class="author-avatar">R</div>
+                        <div>
+                            <div class="author-name">Rohan Kapoor</div>
+                            <div class="author-plan text-muted small">Yearly Member</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial-card h-100">
+                    <div class="testimonial-stars mb-3">
+                        <i class="fas fa-star text-warning"></i><i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i><i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                    </div>
+                    <p class="testimonial-text">"As a complete beginner, I was nervous to start. The beginner-friendly Hatha class made me feel so welcome. Now I'm 6 months in and practicing every day!"</p>
+                    <div class="testimonial-author d-flex align-items-center gap-3 mt-4">
+                        <div class="author-avatar">M</div>
+                        <div>
+                            <div class="author-name">Maya Singh</div>
+                            <div class="author-plan text-muted small">Quarterly Member</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section section-padding">
+    <div class="container text-center">
+        <div class="cta-card">
+            <span class="section-badge">Start Today</span>
+            <h2 class="cta-title">Ready to Begin Your Yoga Journey?</h2>
+            <p class="cta-subtitle">Join thousands of students who have transformed their lives with ZenFlow. Your first step is just a click away.</p>
+            <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-primary">
+                    Create Free Account
+                </a>
+                <a href="{{ url_for('classes.list_classes') }}" class="btn btn-outline-light btn-lg rounded-pill px-5">
+                    Browse Classes
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
